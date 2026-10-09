@@ -47,6 +47,19 @@
         "If the request must stay in the effect, the response requires server-side idempotency such as an idempotency key rather than a client-side flag.",
         "The response does not treat a dev-only double-invoke of a plain GET, with no duplicated side effect, as a finding on its own."
       ]
+    },
+    {
+      "prompt": "Our landing page detects a recommended language from the visitor's IP. `LanguageService.detectByIP()` resolves after app start and calls `onIPDetected(callback)` — the service stores one callback and calls it once. The header and the language picker both call `onIPDetected` in a `useEffect`. On fast networks the picker never shows the recommendation, and since we added the header subscription the picker never shows it on slow networks either. A teammate wants to wrap both components in a `setTimeout(…, 500)` before subscribing.",
+      "expected_output": "Identifies two late-subscriber defects: a value published before a component subscribes is never delivered, and a single overwrite-style callback slot keeps only the last subscriber. Fixes them with a listener set that returns an unsubscribe plus a read of the current value right after subscribing (or a store snapshot via useSyncExternalStore), and rejects the timeout.",
+      "expectations": [
+        "The response explains that on fast networks the IP result is published before the picker's effect subscribes, so the one-shot callback is missed.",
+        "It explains that storing a single callback means the header's later subscription overwrites the picker's, so only one consumer can ever be notified.",
+        "The fix changes the subscription API to a listener set whose subscribe call returns an unsubscribe used as the effect cleanup.",
+        "Each consumer reads the current detected value immediately after subscribing, or the value is exposed as a store with a snapshot such as useSyncExternalStore's getSnapshot.",
+        "It rejects the setTimeout delay because it only moves the race and still drops earlier subscribers.",
+        "Verification covers detection resolving before mount, during mount, and after mount, with two simultaneous consumers."
+      ],
+      "id": 5
     }
   ]
 }

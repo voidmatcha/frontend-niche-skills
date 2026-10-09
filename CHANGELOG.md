@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. This project follows the general shape of [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `webview-bridge-pages` legacy JavaScript guidance: untranspiled `node_modules` syntax (`transpilePackages`, verify by parsing built chunks) and a JIT-crash diagnosis path (`--js-flags=--no-opt` / `--trace-opt`), the trunk-snapshot vs stable-release check (V8 9d023c6, v8:6791), and the token-boundary trap for post-minify rewrites.
+- `webview-bridge-pages` analytics transport rule: forward app-stream (Firebase / GA4) events to the native SDK; a web tag kept in the WebView needs a readiness gate with a hard cap because `lazyOnload` waits for `load`.
+- `webview-bridge-pages` note that Next.js built-in polyfills ship as `noModule`, so module-capable old engines (Chromium 61+) get none of them; own `beforeInteractive` polyfills must cover every `_document` branch.
+- `why-webview-bridge-pages` public case-study table (Shopify, Uber Eats, Toss, Daangn, Woowa Brothers): the problem, the change, and the reported outcome or failure, including Daangn's reversed `file://` WebView.
+- `core-web-vitals-performance-contracts` items: measure transfer and `Content-Encoding` on the real serving path after an asset-format change (`assetPrefix` skips `public/`), and do not hold first render on non-critical lookups.
+- `overlay-focus-scroll-contracts` defect pattern for a lazy-loaded dialog marked open before its chunk fails (retry, reset open state, release the modal lock).
+- `async-effect-race-contracts` item for late subscribers missing an already-published value.
+- `webview-bridge-pages` regression-testing rules: compare pixels, and capture baselines with the same animation settings as the comparison.
+- `frontend-security-baseline` note that Next.js `compiler.define` stringifies values itself, so a webpack-style `JSON.stringify(false)` ships QA branches; gate releases on a marker search of the production chunks.
+- `core-web-vitals-performance-contracts` item checking that dynamic-import splits and `sideEffects` pruning actually moved code without dropping import-time effects.
+- `overlay-focus-scroll-contracts` and `async-effect-race-contracts` eval cases for the lazy-dialog stuck state and the late-subscriber race.
+- `responsive-image-contracts` items for retrofitting `<picture>` around an existing `<img>` (box-tree change, `display: contents` support floor) and for stale pre-generated format siblings.
+
 ## [0.1.1] - 2026-09-25
 
 ### Added

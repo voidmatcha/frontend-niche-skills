@@ -15,6 +15,7 @@ A raw `useEffect` that touches the outside world (fetch, subscribe, listen, sche
 4. **Stale closure: a value read inside a long-lived callback is frozen at the render that created it.** An interval/timeout/subscription/event handler set up once (`[]`) captures that render's props and state forever, so it keeps reading the old value. In order of preference: a functional updater `setX(x => ...)` when you only need previous state; `useEffectEvent` to read the latest reactive value without restarting the timer (it is non-reactive, must be omitted from deps, and may only be called from inside an effect); or a ref you keep current (`ref.current`) on React without `useEffectEvent`. Adding the value to deps also works but restarts the timer on every change.
 5. **Dependency array: omissions read stale; unstable references loop.** Fix by moving the declaration inside the effect, wrapping the reference in `useMemo`/`useCallback`, or using a functional updater. Do not silence `react-hooks/exhaustive-deps` with a disable comment — a suppressed dep is where these bugs hide.
 6. **`[]`, no array, and `[a, b]` mean different things — confirm intent matches the effect.** An effect with `[]` that reads a prop or state is a stale closure waiting to happen — pick a fix from item 4 rather than lying about the deps.
+7. **A late subscriber misses a value that was already published.** An async result (detected locale, geo lookup, auth state) emitted before a component subscribes is never delivered to it. After subscribing, read the current value once — or expose the source as a store with a snapshot (`useSyncExternalStore`'s `getSnapshot`) — and give the subscription API a listener set plus an unsubscribe return; a single overwrite-style callback slot silently drops every subscriber but the last.
 
 ## Quick probes
 
@@ -47,6 +48,7 @@ File a finding only when a user-visible or resource contract is actually broken:
 - **Non-idempotent setup exposed by StrictMode**: a real duplicated side effect (two sockets, doubled analytics/POST), not merely "it runs twice in dev."
 - **Stale closure with impact**: a long-lived callback reading a value that visibly goes stale (a timer showing the mount-time count, a handler using an old prop).
 - **Dependency bug with impact**: an omission causing a stale read, or an unstable reference causing an actual re-render loop.
+- **Late subscriber with impact**: a consumer that subscribes after the value was emitted and visibly never updates, or a single-slot callback that drops earlier subscribers.
 
 Reject weak findings:
 
@@ -62,7 +64,7 @@ Minimal useful PR: one failing test — fire two dependency changes, resolve the
 
 Return compact findings:
 
-- **Contract**: take-latest / cleanup-mirrors-setup / StrictMode-idempotent / stale-closure / dependency-array.
+- **Contract**: take-latest / cleanup-mirrors-setup / StrictMode-idempotent / stale-closure / dependency-array / late-subscriber.
 - **Evidence**: file/line and the effect's setup, its cleanup (or the missing return), and its dependency array.
 - **Symptom**: stale response wins, accumulating leak, doubled side effect, frozen captured value, or re-run loop.
 - **Fix**: smallest change — add an ignore/abort guard, add or repair the cleanup, move a POST into an event handler, use `useEffectEvent`/ref/updater, or correct the deps.
@@ -70,6 +72,7 @@ Return compact findings:
 
 ## Sources
 
+- React — `useSyncExternalStore` (`getSnapshot` "returns a snapshot of the data in the store"; `subscribe` returns an unsubscribe): <https://react.dev/reference/react/useSyncExternalStore>
 - React — Synchronizing with Effects (the race-condition `ignore`-flag cleanup; "fetch needs either cancel or ignore"; StrictMode dev double-fetch is harmless): <https://react.dev/learn/synchronizing-with-effects>
 - React — `<StrictMode>` (dev-only extra setup+cleanup cycle to find missing cleanup; the `useRef`-to-block-the-second-run anti-pattern): <https://react.dev/reference/react/StrictMode>
 - React — `useEffect` reference (cleanup, subscribe/unsubscribe, dependency semantics, `Object.is` comparison): <https://react.dev/reference/react/useEffect>

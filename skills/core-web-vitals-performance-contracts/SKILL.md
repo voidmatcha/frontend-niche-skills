@@ -16,6 +16,9 @@ Core Web Vitals are three field metrics — LCP (loading), CLS (visual stability
 5. **Reserve space and animate on the compositor.** Give media and late/async content an explicit box (`width`/`height` or `aspect-ratio`), tame font swap with `font-display: optional` for body text or a metric-matched fallback via `size-adjust`, and animate `transform`/`opacity` — never layout properties.
 6. **INP: break up long tasks and shrink handler work.** INP (good ≤200 ms, needs improvement 200–500 ms, poor >500 ms at p75; it replaced FID) has three phases — input delay, processing, presentation. A long task (>50 ms) overlapping the interaction inflates whichever phase it lands on. Do the minimum in `click`/`keydown`/`pointerdown` handlers, defer non-urgent work, and yield with `scheduler.yield()`/`scheduler.postTask()` so the browser can paint feedback first — feature-detect each method (`globalThis.scheduler?.yield`, `?.postTask`): not every engine ships the Scheduler API (check MDN compat; checked 2026-09-25), so keep a `setTimeout(0)`/`requestIdleCallback` chunking fallback. Watch `setInterval` and third-party timers that steal the main thread.
 7. **INP: budget hydration and render bursts.** A large hydration pass or one big render/state update is a long task that inflates input delay exactly when users first interact (the main thread is busiest at startup). Attribute it with Long Animation Frames (`blockingDuration`) rather than guessing which script is at fault.
+8. **Measure transfer on the real serving path after an asset-format change.** Swapping a format (a zipped animation for raw JSON, a raster for SVG) moves compression from the file to the server: check `Content-Encoding` and transferred bytes on the URL users actually hit, not file size. Framework asset prefixes cover build output only — Next.js `assetPrefix` "does not influence" files in `public/` — so static files can still come from an origin that does not compress them; prefix them yourself and re-measure.
+9. **Do not hold first render on non-critical lookups.** Awaiting a geo/IP lookup, recommendation, or secondary locale before the first paint adds its full latency to FCP/LCP. Render the default, apply the result when it arrives, and make late consumers read the current value after subscribing (the race itself → async-effect-race-contracts).
+10. **Check that bundle splits actually moved code.** A dynamic import does not leave the shared/entry chunk while any eagerly loaded module (an error page, the app shell) still imports the same module statically — confirm with build stats, not the source diff. `"sideEffects": false` lets the bundler drop unused re-exports, but files with import-time effects (CSS imports, global registration, polyfills) must be listed in the `sideEffects` array or they are pruned; compare rendered screens before and after.
 
 ## Quick probes
 
@@ -64,6 +67,8 @@ Reject weak findings:
 
 ## Sources
 
+- webpack Tree Shaking guide (`sideEffects` flag; side-effectful files and `*.css` listed in an array) — <https://webpack.js.org/guides/tree-shaking/>
+- Next.js `assetPrefix` (covers `_next/static`; "does not influence" files in the `public` folder — "you'll have to introduce the prefix yourself") — <https://nextjs.org/docs/pages/api-reference/config/next-config-js/assetPrefix>
 - LCP metric and Optimize LCP (preload scanner, never lazy-load the LCP image) — <https://web.dev/articles/lcp> , <https://web.dev/articles/optimize-lcp>
 - Fetch Priority API (preload keeps low priority without it) — <https://web.dev/articles/fetch-priority>
 - CLS metric and Optimize CLS (reserve space, late-injected content) — <https://web.dev/articles/cls> , <https://web.dev/articles/optimize-cls>

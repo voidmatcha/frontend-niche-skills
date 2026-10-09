@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">盲测路由运行，全部 138 例</a> ·
 <a href="./evals/behavioral/">三次自测行为实验，均为平局</a> ·
 <a href="./docs/oss-validation-cases.md">锚定 commit 的开源案例集</a> ·
-<a href="#development-checks">177 条评估用例规格</a> ·
+<a href="#development-checks">179 条评估用例规格</a> ·
 <a href="./.github/workflows/link-check.yml">CI 校验的引用</a>
 </p>
 
@@ -342,11 +342,11 @@ $ python3 scripts/audit-skill-pack.py
 Skill pack audit: PASS
 Root: /path/to/frontend-niche-skills
 Skills: 41
-Local markdown refs checked: 350
-Sources sections checked: 51
+Local markdown refs checked: 353
+Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 177
+Eval cases checked: 179
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

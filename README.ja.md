@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">ブラインドのルーティング実行、全 138 件</a> ·
 <a href="./evals/behavioral/">自前で実行した行動テスト 3 件、いずれも同点</a> ·
 <a href="./docs/oss-validation-cases.md">コミットを固定した OSS ケースブック</a> ·
-<a href="#development-checks">177 件の eval ケース仕様</a> ·
+<a href="#development-checks">179 件の eval ケース仕様</a> ·
 <a href="./.github/workflows/link-check.yml">CI で検証される出典リンク</a>
 </p>
 
@@ -342,11 +342,11 @@ $ python3 scripts/audit-skill-pack.py
 Skill pack audit: PASS
 Root: /path/to/frontend-niche-skills
 Skills: 41
-Local markdown refs checked: 350
-Sources sections checked: 51
+Local markdown refs checked: 353
+Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 177
+Eval cases checked: 179
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

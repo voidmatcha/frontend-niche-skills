@@ -24,7 +24,7 @@ Guidance for the **web page** loaded inside a native app WebView — not the app
 13. Layout verified at the largest system font scale the supported OS versions offer (200% on Android 14+); keyboard + input-focus zoom (≥16px font) behavior decided → [page-implementation](./references/page-implementation.md)
 14. Missing/incorrect visuals split DOM/layout/hit-test/paint/compositing before height, padding, timeout, or repaint workarounds → [page-implementation](./references/page-implementation.md)
 15. Localized copy containing intentional `\n` line breaks preserves them with `white-space: pre-line` — for line-breaking and long-token overflow rules (`overflow-wrap`, `word-break`, CJK) see cjk-text-and-input
-16. Old Android failures: identify the actual WebView/Chrome engine version, then check syntax/API compatibility before treating it as an app or OS regression
+16. Old Android failures: identify the actual WebView/Chrome engine version, then check syntax/API compatibility (including untranspiled `node_modules` syntax, verified by parsing the built chunks) before treating it as an app or OS regression; a renderer that dies without a console error is a JIT-compiler suspect (`--js-flags=--no-opt` bisects it) → [android-webview](./references/android-webview.md#legacy-javascript-compatibility)
 17. Legacy fallback work must include a matrix: affected old WebView engine, modern Android WebView/Chrome control, and app WebView when bridge/safe-area/deeplink integration matters. Record device/API/WebView version, URL environment, screenshots, and whether Playwright only forced the fallback branch or an actual engine ran it.
 
 ## Shared primitives, not a mega-wrapper

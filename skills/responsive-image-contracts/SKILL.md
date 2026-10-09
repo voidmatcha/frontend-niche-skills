@@ -19,6 +19,9 @@ A responsive image is a contract between the file you ship and the box it render
 8. **`<picture>` is for art-direction and format fallback, not resolution switching.** Use `<source media="...">` when the crop/aspect genuinely changes per breakpoint, and `<source type="image/avif">` before webp/jpg for format fallback. Each `<source>` needs its `media` or `type`, and a real `<img src alt>` must close the `<picture>`. If only the resolution changes, drop `<picture>` and put `srcset`/`sizes` on the `<img>`.
 9. **`sizes="auto"` is only valid with `loading="lazy"`.** On an eager image the HTML sizes parser ignores the `auto` entry, so a bare `sizes="auto"` falls through to the spec's `100vw` default (over-download). Keep explicit `sizes` lengths for eager/hero images; on lazy ones, prefer `auto` followed by an explicit list (`sizes="auto, (max-width: 30em) 100vw, 50vw"`, the spec's own fallback form for user agents without `auto`), and keep `width`/`height` for the aspect ratio.
 
+10. **Retrofitting `<picture>` around an existing `<img>` changes the box tree.** The `<picture>` becomes the flex/grid item (blockified, so it is then the containing block for the `<img>`'s percentage width), and `parent > img` selectors stop matching. `picture { display: contents }` removes the box, but engines before Chrome 65 / Safari 11.1 ignore it — there, keep the plain `<img>` or move the layout rules to the `<picture>`. Compare the rendered `<img>` rect before and after at the same viewport, including an old-engine run when one is supported.
+11. **Pre-generated format siblings (`photo.webp` next to `photo.png`) go stale silently.** Replacing the source file under the same name leaves the old sibling served to every browser that picks the `<source type>`. Record a content hash of each source when generating, and fail the build when a sibling is missing or its source hash changed.
+
 ## Quick probes
 
 Leads, not proof — HTML/JSX tags can span multiple lines, so confirm on the rendered tag before filing. Mechanical validity belongs to the linters below; use these to find candidates to *judge*.
@@ -47,9 +50,9 @@ Run the mechanical linters first — they own syntax so this lens can own judgme
 
 Count a finding only when all are true:
 
-1. **Real user-visible cost**: extra bytes downloaded, a soft/blurry render, a layout shift, or a delayed LCP — not merely non-idiomatic markup.
+1. **Real user-visible cost**: extra bytes downloaded, a soft/blurry render, a layout shift, a delayed LCP, a stale sibling served after the source changed, or a box-tree change that breaks layout — not merely non-idiomatic markup.
 2. **The declared contract provably disagrees with the layout or role**: `sizes` vs measured rendered width, descriptor vs actual file width, `loading="lazy"` on the LCP element, missing space reservation.
-3. **A narrow fix exists**: one `sizes` value, one `loading`/`fetchpriority` change, one `width`/`height` pair, or a `<picture>`/`<img>` swap.
+3. **A narrow fix exists**: one `sizes` value, one `loading`/`fetchpriority` change, one `width`/`height` pair, a `<picture>`/`<img>` swap, one `picture` display rule, or one build-time sibling-hash check.
 4. **The mechanical linters do not already catch and gate it.**
 
 Reject weak findings:
@@ -64,10 +67,10 @@ Reject weak findings:
 
 Return compact findings:
 
-- **Contract**: sizes-vs-layout / descriptor-vs-file / LCP priority / CLS reservation / picture-vs-srcset / sizes=auto.
+- **Contract**: sizes-vs-layout / descriptor-vs-file / LCP priority / CLS reservation / picture-vs-srcset / sizes=auto / picture retrofit box tree / stale format sibling.
 - **Evidence**: file:line, the real rendered width or image role, and the candidate actually downloaded (`currentSrc`, or the requested URL in the Network panel) when available.
 - **Cost**: wasted bytes, blur, CLS, or LCP delay.
-- **Fix**: the smallest attribute change.
+- **Fix**: the smallest attribute change, or one build-time sibling-hash check.
 - **Verification**: re-run RespImageLint or re-check `currentSrc` at the target viewport, or a Lighthouse/DevTools LCP-discovery check.
 
 ## Sources
@@ -77,6 +80,7 @@ Return compact findings:
 - Web Platform features, [`<img sizes="auto">`](https://web-platform-dx.github.io/web-features-explorer/features/sizes-auto/) — `sizes="auto"` applies only to `loading="lazy"` images.
 - WHATWG HTML, [parse a sizes attribute](https://html.spec.whatwg.org/multipage/images.html#sizes-attributes) ("If size is auto, and img is not null, and img is being rendered, and img allows auto-sizes, then set size to the concrete object size width of img"; "If size is still auto, then it will be ignored"; the algorithm ends "Return 100vw") and its backwards-compatible example `sizes="auto, (max-width: 30em) 100vw, (max-width: 50em) 50vw, calc(33vw - 100px)"`.
 - MDN, [`<picture>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture) — `media`/`type` on `<source>`, the mandatory `<img>` fallback, and when to prefer `srcset` over `<picture>`.
+- MDN, [`display`](https://developer.mozilla.org/en-US/docs/Web/CSS/display) (`contents`: the element doesn't produce a box and is replaced by its children) and [browser-compat-data `css/properties/display.json`](https://github.com/mdn/browser-compat-data/blob/68c6cb16c8e68f20060305ad3a697403ab37cc00/css/properties/display.json) (`contents` added in Chrome 65 and Safari 11.1; checked 2026-10-09).
 - web.dev, [Browser-level image lazy loading](https://web.dev/articles/browser-level-image-lazy-loading) and [Fetch Priority API](https://web.dev/articles/fetch-priority) — never lazy-load the LCP image; use `fetchpriority="high"` on 1-2 resources.
 - Chrome for Developers, [LCP request discovery](https://developer.chrome.com/docs/performance/insights/lcp-discovery) and MDN, [Fix image LCP](https://developer.mozilla.org/en-US/blog/fix-image-lcp/) — make the LCP image discoverable, `fetchpriority="high"`, and not `loading="lazy"`.
 - web.dev, [Optimize Cumulative Layout Shift](https://web.dev/articles/optimize-cls) — set `width`/`height` attributes or `aspect-ratio` to reserve space; keep `height: auto; max-width: 100%` in CSS so images sized only in CSS do not collapse to height 0.

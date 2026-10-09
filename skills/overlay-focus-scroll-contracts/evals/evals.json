@@ -39,6 +39,20 @@
         "The overlay-owned part is kept here: the trap and lock lifecycle must be bound to overlay open/closed state so a missing animation event cannot wedge it, with the visual exit treated as cosmetic.",
         "Verification includes the interrupt path specifically, pressing Escape mid-transition and reopening mid-exit, then asserting body overflow is restored and focus is back on the trigger."
       ]
+    },
+    {
+      "prompt": "Our settings dialog is code-split: clicking the gear sets `isSettingsOpen = true` in a store, and the dialog component is loaded with `next/dynamic` and `ssr: false`. While the chunk loads we register a placeholder with our modal manager so other modals wait. On a flaky network the chunk request fails; after that the gear button does nothing until the page is reloaded, and a toast that should open on a later action never appears. Someone proposes adding a global `window.location.reload()` on any ChunkLoadError.",
+      "expected_output": "Identifies the stuck open state: the open flag stays true and the placeholder lock is never released because nothing rendered, so re-opening is a no-op and every later modal waits forever. Fixes it in the overlay lifecycle — one retry through the loader, then reset the open state, release the lock, and notify only if the dialog is still the one the user asked for — and rejects a blanket reload, routing post-deploy stale chunks to pwa-offline-cache-contracts.",
+      "expectations": [
+        "The response explains that setting the open flag to true again is a no-op when it is already true, so the gear appears dead after the failure.",
+        "It identifies the placeholder registration as a lock that is never released when the chunk fails, which is why later modals wait indefinitely.",
+        "The fix retries the load once through the loader (Next.js passes `error` and `retry` to the dynamic `loading` component) and then resets the open state and releases the lock on final failure.",
+        "Re-opening after a failure re-attempts the load instead of staying wedged.",
+        "It shows the failure notice only if the dialog was still the one the user requested, not after it already yielded to another modal.",
+        "It rejects an unconditional reload on every ChunkLoadError and routes the post-deploy stale-chunk case to pwa-offline-cache-contracts.",
+        "Verification blocks the chunk request, opens the dialog twice, then unblocks and confirms it opens and that another modal can open after the failure."
+      ],
+      "id": 4
     }
   ]
 }

@@ -26,3 +26,7 @@ Use this reference only after `overlay-focus-scroll-contracts` triggers and the 
 - Open two nested overlays; close the child; assert the parent remains trapped/scroll-locked and focus stays in the parent.
 - Start with `document.body.style.overflow = "clip"` or existing padding; open/close the overlay; assert previous values restore.
 - If using `aria-hidden`, assert no focused element is contained in the hidden subtree during each state transition.
+
+## Sources
+
+- Next.js loadable runtime, pinned [`packages/next/src/shared/lib/loadable.shared-runtime.tsx#L130-L150`](https://github.com/vercel/next.js/blob/40f1d7814d8f1ab3d9e169b389015b8d6f258fb3/packages/next/src/shared/lib/loadable.shared-runtime.tsx#L130-L150) (the `loading` component receives `isLoading`, `error`, and `retry: subscription.retry`; checked 2026-10-09).

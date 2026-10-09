@@ -43,6 +43,7 @@ Two classes of "looks handled" bugs. Outbound navigation: browsers fixed the anc
 
 - Never hardcode API keys, credentials, internal IPs, or hidden admin routes in client-side JS — anything shipped to the browser is readable. Route privileged calls through a server-side proxy and keep the secret on the server. OWASP WSTG: *"many programmers also hardcode sensitive information in JavaScript variables on the frontend. Sensitive information can include (but is not limited to): Private API Keys."* An under-restricted key (e.g. a Google Maps key usable on unrestricted APIs) means *you* pay for the attacker's usage.
 - Don't publish production source maps. Minification is not obfuscation — and a leftover `.map` file, reachable by appending `.map` to a JS URL, restores the full original source. OWASP WSTG: *"source map files or files for debugging if released to the production environment will make their source more human-readable. It can make it easier for attackers to find vulnerabilities from the frontend or collect sensitive information from it."*
+- Build-time flags that strip internal/QA code fail open when they are serialized twice. webpack `DefinePlugin` treats a string value as a code fragment, so the usual form is `JSON.stringify(false)`; Next.js `compiler.define` already `JSON.stringify`s each value, so passing `JSON.stringify(false)` there yields the string `"false"`, which is truthy — every `if (__FLAG__)` branch ships. Pass raw values to `compiler.define` (or use `DefinePlugin` directly), and gate releases on a check that searches the production chunks for a marker string from the stripped code.
 
 > Subresource Integrity for third-party `<script>`/`<link>` (and the
 > `crossorigin`-or-the-load-fails trap) lives in
@@ -54,6 +55,7 @@ The `window.open`, redirect-param, and CI-install probes live in the SKILL.md "Q
 
 ## Sources
 
+- Build-time define: webpack [`DefinePlugin`](https://webpack.js.org/plugins/define-plugin/) ("If the value is a string it will be used as a code fragment"; examples use `JSON.stringify(true)`); Next.js pinned [`packages/next/src/build/define-env.ts#L60-L71`](https://github.com/vercel/next.js/blob/40f1d7814d8f1ab3d9e169b389015b8d6f258fb3/packages/next/src/build/define-env.ts#L60-L71) (`serializeDefineEnv` "JSON stringifies each value") and [`#L340-L348`](https://github.com/vercel/next.js/blob/40f1d7814d8f1ab3d9e169b389015b8d6f258fb3/packages/next/src/build/define-env.ts#L340-L348) (`compiler.define` entries join that env; checked 2026-10-09).
 - MDN — [`rel="noopener"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener) (severs `window.opener`; implicit-`noopener` default for `target="_blank"`)
 - MDN — [`Window.open()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/open) (`window.open` not covered by the anchor default; `noreferrer` omits `Referer` and sets `noopener`)
 - OWASP — [Unvalidated Redirects and Forwards Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) (map a server-side ID; allow-list not denylist; interstitial)

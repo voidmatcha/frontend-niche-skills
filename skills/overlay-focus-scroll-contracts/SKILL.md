@@ -36,6 +36,7 @@ Use this skill for overlays whose runtime behavior depends on focus, background 
 | Body scroll lock overwrites existing overflow/padding | Nested overlays or pages with prior styles restore incorrectly. | Save prior values, ref-count locks, and restore only when the last lock closes. |
 | Event listeners remain after unmount | ESC/backdrop handlers fire on later pages or closed overlays. | Add cleanup in unmount/effect teardown; test the route/unmount path. |
 | Non-modal menu gets modal trap by default | Selection menus or editor popovers can block page interactions unexpectedly. | Keep `modal=false` but add the specific scroll/focus behavior needed. |
+| Lazy-loaded dialog is marked open before its chunk arrives, and the chunk fails | The open flag stays true with nothing rendered: a global "a modal is open" lock never releases and re-opening is a no-op until reload. | Retry once through the loader (Next.js passes `error` and `retry` to the `loading` component), then reset the open state, release the lock, and tell the user; re-opening re-attempts the load. Show the failure notice only if the dialog was still the one the user asked for. A chunk that 404s right after a deploy is a stale-build problem → pwa-offline-cache-contracts; this row owns the stuck open state. |
 | Animation delay keeps focus trap active after visually closed | Users tab into invisible content or scroll remains locked. | Tie trap/lock lifecycle to state and animation completion intentionally. |
 
 ## Quick probes

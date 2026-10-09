@@ -97,6 +97,8 @@ Rules:
 - Compare same route, viewport, DPR, locale, content payload, feature flags, safe-area params, and dynamic time.
 - Include design-sensitive extremes: long localized labels, RTL, large discount/price values, fixed CTA, and narrow width.
 - Treat Playwright forced-marker snapshots as fast regression evidence, not legacy engine proof.
+- Compare pixels with a diff ratio and a saved diff image; a check that only compares image dimensions passes real regressions.
+- Capture baselines with the same settings as the comparison run — for example Playwright `animations: 'disabled'` on both — or mid-transition frames show up as diffs. Before trusting a failing diff, check the baseline's age against the deployed content.
 - Do not update snapshots until the diff is explained as a fix or accepted intentional difference.
 - If actual-engine screenshots differ from Playwright screenshots, debug by WebView/Chrome version first, then Android OS/device.
 
@@ -175,7 +177,6 @@ Include:
 - Whether fallback marker was forced or the actual engine naturally took the branch.
 - DNS/API/auth blocker status.
 
-
 ## Sources
 
 Use these as source anchors when updating this reference:
@@ -189,3 +190,4 @@ Use these as source anchors when updating this reference:
 - Maestro upstream docs: `takeScreenshot` saves a PNG and `assertScreenshot` compares against a known-good screenshot for visual regression (`mobile-dev-inc/maestro-docs`).
 - Local Xcode `xcrun simctl io help`: documents `screenshot` and `recordVideo` operations; it does not expose an absolute orientation setter, so any iOS rotation automation must state its mechanism and limitation.
 - webpack docs: `snapshot.managedPaths` — paths managed by a package manager are snapshotted by package name + version, not file contents, so in-place `node_modules` swaps go unnoticed until the cache is cleared (<https://webpack.js.org/configuration/other-options/#managedpaths>); `snapshot.unmanagedPaths` (5.90.0+) carves a linked package out of that so its files are snapshotted individually (<https://webpack.js.org/configuration/other-options/#unmanagedpaths>).
+- Playwright [`page.screenshot` `animations`](https://playwright.dev/docs/api/class-page#page-screenshot) (`"disabled"` "stops CSS animations, CSS transitions and Web Animations"; checked 2026-10-09).

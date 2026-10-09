@@ -26,6 +26,7 @@
 - [Why does no `<meta viewport>` make the page render at ~980px?](#why-does-no-meta-viewport-make-the-page-render-at-980px)
 - [Why do my timers drift or stop when the WebView is backgrounded?](#why-do-my-timers-drift-or-stop-when-the-webview-is-backgrounded)
 - [A note on `position: fixed` inside a frozen/oversized viewport](#a-note-on-position-fixed-inside-a-frozenoversized-viewport)
+- [Public case studies: what teams changed and what failed](#public-case-studies-what-teams-changed-and-what-failed)
 - [Scope: durable mechanism vs. target-runtime evidence](#scope-durable-mechanism-vs-target-runtime-evidence)
 - [FAQ](#faq)
 - [Related ecosystem references](#related-ecosystem-references)
@@ -167,6 +168,20 @@ Chrome documents suspension of freezable tasks in a frozen page and throttling o
 When the viewport height is wrong or the visual and layout viewports disagree, a fixed CTA can render under host chrome. Fixed positioning normally uses the viewport, while absolute positioning uses its containing block ([MDN `position`](https://developer.mozilla.org/en-US/docs/Web/CSS/position)). Moving the bar into a measured positioned container can be a local workaround, but it is an applied fix that needs geometry and hit-test evidence on the failing host.
 
 ---
+
+## Public case studies: what teams changed and what failed
+
+Engineering write-ups from teams that ship bridge pages at scale. They are dated, self-reported observations from one product each — read them as evidence that a failure class recurs, not as benchmarks to expect. Checked 2026-10-09.
+
+| Team / source | Problem they hit | What they changed | Reported outcome, limit, or failure |
+|---|---|---|---|
+| Shopify mobile app — [Mobile Bridge](https://shopify.engineering/mobilebridge-native-webviews) | ~600 screens, many WebViews; "loading a new web page was slow mainly due to the authentication process" — each WebView bounced through several redirects | "preloading and authenticating WebViews in the background as soon as the app opens", then reusing them | WebView load P75 "from 6 seconds to just 1.4 seconds" (~6x), network and rendering included |
+| Uber Eats — [InfoQ talk on migrating screens to WebViews](https://www.infoq.com/presentations/migration-mobile-application/) | Store release cycles slowed shipping; a WebView user should never land on a login page | Bridged the native session into the web side; pre-warmed and pooled WebViews ("load just an empty string, or … pre-warm them … in a pool") | iOS cookie store needed an empty cookie written on cold start before cookies could be read ("This is undocumented"); on Android "the WebView SDK version does not actually ship with the OS", so some devices lacked the required version — rare enough that they showed update steps; a Google-side rollout caused an app-launch hang for a small share of users that surfaced only at scale |
+| Toss — [React Native at Toss, 2024](https://toss.tech/article/react-native-2024) (Korean) | WebView limits: iOS `fixed`/`autoFocus` issues, Android behavior differing per WebView version, restricted history control, slow SSR build/deploy | Best-UX surfaces stay native; daily-experiment products are built as React Native or WebView, and new ones (benefits tab, daily visit mission) launched in React Native (JS read from the file system, no network load) | "Daily visit mission" and the benefits tab cut loading by more than 1 second; RN views now open more often than WebView screens |
+| Daangn (Karrot) — [deploying web projects #1, file-based WebView](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC%EB%A7%88%EC%BC%93%EC%97%90-%EC%9B%B9-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EB%B0%B0%ED%8F%AC%ED%95%98%EA%B8%B0-1-%ED%8C%8C%EC%9D%BC-%EA%B8%B0%EB%B0%98-%EC%9B%B9%EB%B7%B0-d312b17e697c) and [#2, back to a web server](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC%EB%A7%88%EC%BC%93%EC%97%90-%EC%9B%B9-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EB%B0%B0%ED%8F%AC%ED%95%98%EA%B8%B0-2-%EC%9B%B9-%EC%84%9C%EB%B2%84%EB%A1%9C-%EB%8F%8C%EC%95%84%EA%B0%80%EA%B8%B0-3030daea456c) (Korean) | Slow transitions into WebViews | Downloaded web files in the background at app launch and opened them from `file://` | **Reversed after its limits surfaced:** a `file://` context has no origin, so Web Workers were unavailable, storage was not isolated between services, origin-based third-party scripts such as GTM could not run, and the single ZIP blocked code-splitting once bundles passed 2 MiB; part 2 returned to plain web-server ("remote") WebViews and moved caching to HTTP caching and the Service Worker Cache API |
+| Woowa Brothers (Baemin) — [floating WebView](https://techblog.woowahan.com/24165/) (Korean) | In a hybrid app, native chrome overlapping web content hid web popups | A transparent full-screen WebView above both layers that shows only popups | Old app versions had to keep the old popups without duplicating code, so popup components were decoupled from their callers and the render path chosen by host support |
+
+What recurs across them: in the two latency write-ups (Shopify, Uber Eats) the cost sat before the page rendered (auth redirects, WebView start-up), while Daangn and Toss point at downloading the page's code itself; Android WebView versions are a separate support axis from OS versions; and offline-bundle shortcuts trade away the origin-based platform. The page-side rules for these live in [contract-design](./contract-design.md) (startup handoff, preloaded WebViews, auth) and [android-webview](./android-webview.md) (legacy engines).
 
 ## Scope: durable mechanism vs. target-runtime evidence
 
