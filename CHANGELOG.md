@@ -6,6 +6,7 @@ All notable changes to this project are documented here. This project follows th
 
 ### Added
 
+- `cjk-text-and-input` rule to scope `word-break: keep-all` to Korean: WebKit also suppresses dictionary-based breaks for Thai and Khmer (W3C i18n `word-break-keep-all-th-001`, Safari fail / Chrome pass), so a page-wide `keep-all` stacks grid cells on iOS; adds the WebKit-vs-Chromium measurement, `Intl.Segmenter` as the boundary probe, `text-wrap: balance` as progressive enhancement, and an eval case.
 - `webview-bridge-pages` legacy JavaScript guidance: untranspiled `node_modules` syntax (`transpilePackages`, verify by parsing built chunks) and a JIT-crash diagnosis path (`--js-flags=--no-opt` / `--trace-opt`), the trunk-snapshot vs stable-release check (V8 9d023c6, v8:6791), and the token-boundary trap for post-minify rewrites.
 - `webview-bridge-pages` analytics transport rule: forward app-stream (Firebase / GA4) events to the native SDK; a web tag kept in the WebView needs a readiness gate with a hard cap because `lazyOnload` waits for `load`.
 - `webview-bridge-pages` note that Next.js built-in polyfills ship as `noModule`, so module-capable old engines (Chromium 61+) get none of them; own `beforeInteractive` polyfills must cover every `_document` branch.

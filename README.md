@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">blinded routing runs, all 138 cases</a> ·
 <a href="./evals/behavioral/">three self-run behavioral tests, all tied</a> ·
 <a href="./docs/oss-validation-cases.md">commit-pinned OSS casebook</a> ·
-<a href="#development-checks">179 eval-case specs</a> ·
+<a href="#development-checks">180 eval-case specs</a> ·
 <a href="./.github/workflows/link-check.yml">CI-checked citations</a>
 </p>
 
@@ -135,7 +135,7 @@ Use this after scanning the grouped skill list. Start from the failure signal, p
 | --- | --- | --- |
 | Dialog, menu, combobox, tab, or custom widget needs accessibility regression coverage. | `a11y-contract-testing` | Can a test assert role, name, state, and focus contract? |
 | A contenteditable or rich-text editor loses or reverses the selection, applies one intent twice, breaks undo, inserts paste/drop at the wrong caret, or restores a stale range after remount. | `contenteditable-selection-contracts` | Which live editing host owns the selection, and does the browser or application own this one `beforeinput`/`input` transaction and its history? |
-| Korean, Japanese, or Chinese text/input behaves wrong: IME Enter, composition, grapheme length, wrapping, truncation. | `cjk-text-and-input` | Is the code mixing composition text, committed text, and displayed text? |
+| Korean, Japanese, or Chinese text/input behaves wrong: IME Enter, composition, grapheme length, wrapping, truncation; or Thai/Khmer layout breaks only on iOS under a page-wide `keep-all`. | `cjk-text-and-input` | Is the code mixing composition text, committed text, and displayed text? |
 | Translated copy breaks layout, pluralization, bidi/RTL, number/date formatting, or translation-key contracts. | `i18n-copy-and-layout` | Is the bug copy, layout, locale behavior, or input composition? |
 | Deep link, auth redirect, SPA/SSR route, or query params initialize the wrong screen. | `deeplink-hydration` | What is the URL state before router readiness, hydration, and auth bounce? |
 | WebSocket or SSE client breaks across a connection drop: reconnect storm, duplicated/missing events, out-of-order deltas, a frozen UI on an OPEN-but-dead socket, buffer growth, or a token that expired after the handshake. | `realtime-transport-contracts` | Is this reconnect/backoff, resume/cursor, delta folding, liveness/heartbeat, backpressure, or socket re-auth? |
@@ -342,7 +342,7 @@ Local markdown refs checked: 353
 Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 179
+Eval cases checked: 180
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

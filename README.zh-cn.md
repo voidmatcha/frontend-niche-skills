@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">盲测路由运行，全部 138 例</a> ·
 <a href="./evals/behavioral/">三次自测行为实验，均为平局</a> ·
 <a href="./docs/oss-validation-cases.md">锚定 commit 的开源案例集</a> ·
-<a href="#development-checks">179 条评估用例规格</a> ·
+<a href="#development-checks">180 条评估用例规格</a> ·
 <a href="./.github/workflows/link-check.yml">CI 校验的引用</a>
 </p>
 
@@ -135,7 +135,7 @@ did not stop it.
 | --- | --- | --- |
 | 对话框、菜单、组合框、标签页或自定义控件需要可访问性回归覆盖。 | `a11y-contract-testing` | 测试能否断言角色、名称、状态和焦点契约？ |
 | contenteditable 或富文本编辑器丢失/反转选区、一次意图被应用两次、撤销失效、粘贴/拖放插入到错误光标位置，或重新挂载后恢复了陈旧 Range。 | `contenteditable-selection-contracts` | 哪个 live editing host 拥有选区？这次 `beforeinput`/`input` 事务及其历史由浏览器还是应用拥有？ |
-| 韩文、日文或中文文本/输入行为异常：IME 的 Enter、组合输入、字素长度、换行、截断。 | `cjk-text-and-input` | 代码是否混淆了组合中文本、已提交文本和显示文本？ |
+| 韩文、日文或中文文本/输入行为异常：IME 的 Enter、组合输入、字素长度、换行、截断；或页面级 `keep-all` 导致泰文/高棉文布局仅在 iOS 上错乱。 | `cjk-text-and-input` | 代码是否混淆了组合中文本、已提交文本和显示文本？ |
 | 翻译后的文案破坏了布局、复数规则、双向文本/RTL、数字/日期格式化或翻译键契约。 | `i18n-copy-and-layout` | 这个缺陷属于文案、布局、locale 行为，还是输入组合问题？ |
 | 深链接、鉴权重定向、SPA/SSR 路由或查询参数初始化到了错误的界面。 | `deeplink-hydration` | 在路由器就绪、水合和鉴权跳转之前，URL 状态是什么？ |
 | WebSocket 或 SSE 客户端在连接中断后出问题：重连风暴、事件重复/丢失、乱序增量、套接字状态为 OPEN 实际已死导致 UI 冻结、缓冲区增长，或握手后 token 过期。 | `realtime-transport-contracts` | 这是重连/退避、续传/游标、增量折叠、存活/心跳、背压，还是套接字重新鉴权问题？ |
@@ -346,7 +346,7 @@ Local markdown refs checked: 353
 Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 179
+Eval cases checked: 180
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

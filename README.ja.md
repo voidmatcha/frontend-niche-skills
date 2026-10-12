@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">ブラインドのルーティング実行、全 138 件</a> ·
 <a href="./evals/behavioral/">自前で実行した行動テスト 3 件、いずれも同点</a> ·
 <a href="./docs/oss-validation-cases.md">コミットを固定した OSS ケースブック</a> ·
-<a href="#development-checks">179 件の eval ケース仕様</a> ·
+<a href="#development-checks">180 件の eval ケース仕様</a> ·
 <a href="./.github/workflows/link-check.yml">CI で検証される出典リンク</a>
 </p>
 
@@ -135,7 +135,7 @@ did not stop it.
 | --- | --- | --- |
 | ダイアログ、メニュー、コンボボックス、タブ、カスタムウィジェットにアクセシビリティのリグレッションカバレッジが必要。 | `a11y-contract-testing` | テストでロール、名前、状態、フォーカスのコントラクトをアサートできるか？ |
 | contenteditable またはリッチテキスト編集で選択が失われる/反転する、1 回の意図が二重に適用される、元に戻すが壊れる、貼り付け/ドロップ位置がずれる、再マウント後に古い Range が復元される。 | `contenteditable-selection-contracts` | どの live editing host が選択を所有し、この `beforeinput`/`input` トランザクションと履歴をブラウザとアプリのどちらが所有するか？ |
-| 韓国語・日本語・中国語のテキスト/入力が正しく動かない: IME の Enter、コンポジション、書記素の長さ、折り返し、切り詰め。 | `cjk-text-and-input` | コードがコンポジション中のテキスト、確定済みテキスト、表示テキストを混同していないか？ |
+| 韓国語・日本語・中国語のテキスト/入力が正しく動かない: IME の Enter、コンポジション、書記素の長さ、折り返し、切り詰め。またはページ全体の `keep-all` によりタイ語・クメール語のレイアウトが iOS でのみ崩れる。 | `cjk-text-and-input` | コードがコンポジション中のテキスト、確定済みテキスト、表示テキストを混同していないか？ |
 | 翻訳されたコピーがレイアウト、複数形処理、bidi/RTL、数値/日付フォーマット、翻訳キーのコントラクトを壊す。 | `i18n-copy-and-layout` | バグはコピー、レイアウト、ロケール挙動、入力コンポジションのどれか？ |
 | ディープリンク、認証リダイレクト、SPA/SSR ルート、クエリパラメータが誤った画面を初期化する。 | `deeplink-hydration` | ルーターの準備完了、ハイドレーション、認証バウンスの前の URL 状態はどうなっているか？ |
 | WebSocket または SSE クライアントが接続断をまたいで壊れる: 再接続ストーム、イベントの重複/欠落、順序の乱れたデルタ、OPEN なのに死んでいるソケットで固まる UI、バッファの肥大化、ハンドシェイク後に期限切れになったトークン。 | `realtime-transport-contracts` | これは再接続/バックオフ、再開/カーソル、デルタの畳み込み、生存確認/ハートビート、バックプレッシャー、ソケットの再認証のどれか？ |
@@ -346,7 +346,7 @@ Local markdown refs checked: 353
 Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 179
+Eval cases checked: 180
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

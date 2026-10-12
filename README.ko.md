@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">블라인드 라우팅 실행, 138건 전체</a> ·
 <a href="./evals/behavioral/">자체 실행 행동 시험 세 건, 모두 동률</a> ·
 <a href="./docs/oss-validation-cases.md">커밋을 고정한 OSS 사례집</a> ·
-<a href="#개발-검사">eval 케이스 명세 179개</a> ·
+<a href="#개발-검사">eval 케이스 명세 180개</a> ·
 <a href="./.github/workflows/link-check.yml">CI가 검사하는 인용</a>
 </p>
 
@@ -135,7 +135,7 @@ did not stop it.
 | --- | --- | --- |
 | 다이얼로그, 메뉴, 콤보박스, 탭, 커스텀 위젯에 접근성 회귀 커버리지가 필요합니다. | `a11y-contract-testing` | 테스트가 role, name, state, 포커스 계약을 assert할 수 있는가? |
 | contenteditable 또는 rich-text 편집기에서 선택 영역이 사라지거나 반전되고, 한 번의 입력이 두 번 적용되고, 실행 취소가 깨지며, 붙여넣기와 드롭 위치가 틀리거나 리마운트 뒤 오래된 Range가 복원됩니다. | `contenteditable-selection-contracts` | 어느 live editing host가 선택 영역을 소유하며, 이 `beforeinput`/`input` 트랜잭션과 이력을 브라우저와 애플리케이션 중 누가 소유하는가? |
-| 한국어, 일본어, 중국어 텍스트/입력이 잘못 동작합니다: IME Enter, 조합(composition), grapheme 길이, 줄바꿈, 말줄임. | `cjk-text-and-input` | 코드가 조합 중 텍스트, 확정된 텍스트, 표시되는 텍스트를 뒤섞고 있는가? |
+| 한국어, 일본어, 중국어 텍스트/입력이 잘못 동작합니다: IME Enter, 조합(composition), grapheme 길이, 줄바꿈, 말줄임. 또는 페이지 전체 `keep-all` 때문에 태국어/크메르어 레이아웃이 iOS 에서만 깨집니다. | `cjk-text-and-input` | 코드가 조합 중 텍스트, 확정된 텍스트, 표시되는 텍스트를 뒤섞고 있는가? |
 | 번역된 카피가 레이아웃, 복수형 처리, bidi/RTL, 숫자/날짜 포맷팅, 번역 키 계약을 깨뜨립니다. | `i18n-copy-and-layout` | 버그가 카피, 레이아웃, 로케일 동작, 입력 조합 중 어디에 있는가? |
 | 딥링크, 인증 리다이렉트, SPA/SSR 라우트, 쿼리 파라미터가 잘못된 화면으로 초기화됩니다. | `deeplink-hydration` | 라우터 준비, 하이드레이션, 인증 바운스 이전의 URL 상태는 무엇인가? |
 | WebSocket 또는 SSE 클라이언트가 연결 끊김을 넘기지 못합니다: 재연결 폭풍, 중복/누락 이벤트, 순서가 뒤바뀐 델타, OPEN이지만 죽은 소켓에서 멈춘 UI, 버퍼 증가, 핸드셰이크 후 만료된 토큰. | `realtime-transport-contracts` | 재연결/backoff, 재개/커서, delta folding, liveness/heartbeat, backpressure, 소켓 재인증 중 무엇의 문제인가? |
@@ -342,7 +342,7 @@ Local markdown refs checked: 353
 Sources sections checked: 52
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 179
+Eval cases checked: 180
 Reference files checked: 36
 README skill orders checked: 4
 README symptom maps checked: 4

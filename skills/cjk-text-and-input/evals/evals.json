@@ -36,6 +36,18 @@
         "The translated-copy expansion and container sizing decision is routed to i18n-copy-and-layout.",
         "It does not recommend reverting to `break-all` or removing `keep-all` to make the labels fit."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "A membership page inside the iOS app WebView shows two stat cards side by side in Korean, Japanese and English, but Thai users get the two cards stacked one per row. On Android the Thai page is fine. The page container has `word-break: keep-all` (added so Korean labels wrap by word) and the cards are a two-column grid with `minmax(0, 1fr)`. A teammate proposes shortening the Thai translation of the card title and, if that is not enough, switching the grid to `flex-wrap` with a fixed card width.",
+      "expected_output": "Identifies page-wide `keep-all` in WebKit as the cause: Thai has no spaces and relies on dictionary-based break opportunities, which `keep-all` should leave intact per CSS Text 3 and the W3C i18n test `word-break-keep-all-th-001`, but Safari fails that test, so the Thai title becomes one unbreakable run and the grid track widens until the cards stack. Asks for the separating evidence before changing copy or layout: the same URL in Playwright `webkit` versus `chromium` at the same viewport with the card width and `getComputedStyle(card).wordBreak` recorded, and `Intl.Segmenter('th', { granularity: 'word' })` output to confirm where breaks are allowed. Recommends scoping `keep-all` to `:lang(ko)` (or resetting `word-break: normal` under `:lang(th)`), optionally `text-wrap: balance` on the title as progressive enhancement, and rejects the translation edit and the fixed-width flex rewrite as fixes aimed at a misread symptom.",
+      "expectations": [
+        "The response names page-wide `word-break: keep-all` under WebKit as the mechanism, and distinguishes it from a translation-length or grid-sizing problem.",
+        "It cites that dictionary-based scripts such as Thai should keep break opportunities under `keep-all` (CSS Text 3, W3C i18n test `word-break-keep-all-th-001`) and that Safari is recorded as failing that test.",
+        "It asks for a WebKit-versus-Chromium measurement of the same page (card width, computed `word-break`) as the evidence that settles the diagnosis.",
+        "It recommends scoping `keep-all` to Korean (or resetting it for Thai) rather than editing the Thai copy or rebuilding the grid.",
+        "It presents `text-wrap: balance` only as progressive enhancement for the two-line title, not as the fix."
+      ]
     }
   ]
 }
