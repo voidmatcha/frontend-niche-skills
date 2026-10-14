@@ -75,6 +75,7 @@ Return a compact triage result:
 ## Guardrails
 
 - Do not claim a root cause from the report alone unless the report includes enough evidence.
+- Do not conclude from a network capture that an analytics tag did or did not send a hit unless the capture spans page hide and unload (beacon and `keepalive` requests included) and allows for batched events; reproduce the hits before attributing an aggregate-count anomaly to a mechanism. See the analytics example in [triage-examples.md](./references/triage-examples.md).
 - Do not route to security, payment, or compliance-adjacent skills without data-boundary or runtime-script evidence.
 - Do not route to all skills. This is a ranking pass, not an exhaustive audit.
 - If one sibling skill clearly owns the issue, hand off quickly instead of restating the full map.
@@ -83,4 +84,4 @@ Return a compact triage result:
 
 | File | Covers |
 | --- | --- |
-| [triage-examples.md](./references/triage-examples.md) | Worked triage outputs (WebView paint-vs-layout, browser iframe handshake/sizing, overlay/scroll leak, form validity, payment page) to calibrate routing on vague or multi-symptom reports. |
+| [triage-examples.md](./references/triage-examples.md) | Worked triage outputs (WebView paint-vs-layout, browser iframe handshake/sizing, overlay/scroll leak, form validity, payment page, analytics count anomaly) to calibrate routing on vague or multi-symptom reports. |

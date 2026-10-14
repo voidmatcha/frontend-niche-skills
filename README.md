@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">blinded routing runs, all 138 cases</a> ·
 <a href="./evals/behavioral/">three self-run behavioral tests, all tied</a> ·
 <a href="./docs/oss-validation-cases.md">commit-pinned OSS casebook</a> ·
-<a href="#development-checks">180 eval-case specs</a> ·
+<a href="#development-checks">184 eval-case specs</a> ·
 <a href="./.github/workflows/link-check.yml">CI-checked citations</a>
 </p>
 
@@ -338,12 +338,12 @@ $ python3 scripts/audit-skill-pack.py
 Skill pack audit: PASS
 Root: /path/to/frontend-niche-skills
 Skills: 41
-Local markdown refs checked: 353
-Sources sections checked: 52
+Local markdown refs checked: 356
+Sources sections checked: 54
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 180
-Reference files checked: 36
+Eval cases checked: 184
+Reference files checked: 37
 README skill orders checked: 4
 README symptom maps checked: 4
 Scripts syntax checked: 16

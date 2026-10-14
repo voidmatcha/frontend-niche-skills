@@ -18,13 +18,14 @@ For East-Asian glyph rendering, line-breaking (`word-break: keep-all`), and IME 
 3. Set `lang` **and** `dir` on `<html>` — separate mechanisms; direction is not derivable from language, and `dir` is markup, not CSS-only.
 4. Lay out with CSS logical properties (`margin-inline-start`, `inset-inline`), not `left`/`right`, so RTL mirrors automatically; watch `dir="ltr"` islands (email/URL/code).
 5. Verify with real translated copy or pseudo-localization — never English/Lorem.
+6. A weight change on hover/active (bold nav or tab labels) resizes the label and shifts its neighbors, by an amount that depends on locale and font. Reserve the width with hidden pseudo-elements carrying the label text in **both** regular and bold, not bold alone: the bold face is not wider in every script and font.
 
 **Copy** → [copy](./references/copy.md)
 
-6. Never `count === 1 ? singular : plural`. Select via `Intl.PluralRules` / ICU `plural` — CLDR has six categories (Arabic uses all; CJK only `other`).
-7. Never concatenate sentence fragments. One full-sentence template + named placeholders so translators can reorder the variable.
-8. Interpolation alone doesn't fix gender/article agreement — use ICU `select` for gendered/variant words.
-9. Format numbers/dates/currency with `Intl` (locale separators, digit grouping, ISO 4217 currency) — never hardcode `$`, `MM/DD/YYYY`, or `.`/`,`. `Intl` formats but does not parse or store — for timezone/DST/instant storage correctness see datetime-correctness.
+7. Never `count === 1 ? singular : plural`. Select via `Intl.PluralRules` / ICU `plural` — CLDR has six categories (Arabic uses all; CJK only `other`).
+8. Never concatenate sentence fragments. One full-sentence template + named placeholders so translators can reorder the variable.
+9. Interpolation alone doesn't fix gender/article agreement — use ICU `select` for gendered/variant words.
+10. Format numbers/dates/currency with `Intl` (locale separators, digit grouping, ISO 4217 currency) — never hardcode `$`, `MM/DD/YYYY`, or `.`/`,`. `Intl` formats but does not parse or store — for timezone/DST/instant storage correctness see datetime-correctness.
 
 ## PR-worthiness gate
 
@@ -54,7 +55,7 @@ Report the locale and user-facing surface, copy/grammar/layout/formatting contra
 
 | File | Covers |
 |------|--------|
-| [layout](./references/layout.md) | Text expansion (W3C/IBM table), compound nouns, glyph height, RTL, `lang`/`dir`, CSS logical properties |
+| [layout](./references/layout.md) | Text expansion (W3C/IBM table), compound nouns, glyph height, RTL, `lang`/`dir`, CSS logical properties, hover/active weight-change width reservation |
 | [copy](./references/copy.md) | CLDR plural categories, `Intl.PluralRules`/ICU `plural`, no-concatenation + ICU `select`, `Intl` number/date/currency |
 
 Sources are listed in each reference file.

@@ -54,6 +54,19 @@
         "It names the narrow slice this skill would still own if a real iframe exists inside the WebView page: the READY/init handshake, `origin`/`source` validation between page and frame, sizing bounds, and teardown.",
         "It does not recommend loosening sandbox tokens or adding `allow-same-origin` as a speculative unblock."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Our lesson page embeds a YouTube video with the IFrame API (`playerVars: { controls: 0, cc_load_policy: 0 }`) and draws our own synced subtitles under it. Some users still see YouTube's captions on top of ours, and the YouTube title and play button flash at every play. A teammate found `player.unloadModule('captions')` on a forum and wants to call it once in `onReady` and close the ticket. Review the plan.",
+      "expected_output": "Explains that `cc_load_policy=0` is not a documented off switch (only 1 is defined; the default follows user preference) and that `controls=0` hides only the control bar, flags `unloadModule` as absent from the IFrame API reference and therefore unsupported, and replaces the one-shot call with a guarded, re-applied workaround plus a browser test, while presenting player-chrome timing as something to measure rather than a guarantee.",
+      "expectations": [
+        "The response states that the player parameters reference defines `cc_load_policy=1` as forcing captions on and leaves the default to user preference, so `0` does not disable captions.",
+        "It states that `unloadModule` is not documented in the IFrame Player API reference and treats it as an unsupported internal that can stop working without notice.",
+        "It rejects calling it only once in `onReady`, because captions can return after a pause and play, and proposes re-applying it on each `PLAYING` state change behind a `typeof` guard.",
+        "It asks for a browser test that replays and seeks a captioned video and fails if captions reappear.",
+        "It explains that `controls=0` hides the control bar but not the player's title, center play/pause, or logo chrome, and that `pointer-events: none` on the iframe would require the page to supply its own accessible pause/resume control.",
+        "It does not promise a chromeless or caption-free embed as a documented guarantee, and labels any chrome timing as an observation to re-measure."
+      ]
     }
   ]
 }

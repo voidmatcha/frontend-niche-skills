@@ -42,6 +42,18 @@
         "It keeps the part this skill still owns: vertical space and line-height headroom for the multi-line Japanese titles, since CJK glyphs need more line spacing than Latin and fixed-height rows clip them even at equal character counts.",
         "Verification uses real translated copy or pseudo-localized strings in the affected locales rather than English or placeholder text."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our top nav makes the hovered and active item `font-weight: 700`. In Spanish the whole row jumps sideways on hover. I added the usual fix, `a::after { content: attr(data-text); font-weight: 700; display: block; height: 0; visibility: hidden; overflow: hidden; }`, and Spanish is now steady, but QA says the Korean nav still nudges its neighbors slightly on hover. The fix is in, so is QA wrong?",
+      "expected_output": "Treats the Korean report as real: reserving only the bold width assumes bold is the wider face, which did not hold for Hangul in at least one tested font, so the box can shrink on hover. Fixes by reserving both the regular and bold widths with two hidden pseudo-elements, keeps the claim measured rather than universal, and separates neighbor movement from the hovered label's own residual recentering.",
+      "expectations": [
+        "The response explains that the single bold pseudo-element reserves only the bold width, so if the bold face is narrower than regular for that script and font, the item narrows on hover and neighbors move.",
+        "It proposes reserving both widths, for example `::before` at the regular weight and `::after` at the bold weight, so the box takes the larger of the two in every locale.",
+        "It presents bold-narrower-than-regular as a font- and script-dependent measurement to verify in the shipped fonts, not as a universal rule about Korean.",
+        "It asks for a measurement-based check, such as comparing regular and bold label widths and asserting neighbor positions do not change on hover, for each shipped locale.",
+        "It notes that the hovered label itself still shifts slightly as its wider bold glyphs recenter, and that a `text-shadow` faux bold avoids this only at the cost of no longer matching the active item's real weight."
+      ]
     }
   ]
 }

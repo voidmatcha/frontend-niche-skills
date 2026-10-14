@@ -73,6 +73,18 @@
         "It does not pad the answer with unrelated candidates such as css-transition-animation-contracts or core-web-vitals-performance-contracts absent evidence for them.",
         "It notes that the console warning alone does not prove a product-visible defect, but the observed flicker does, so the two pieces of evidence are kept distinct."
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Report: 'Our login page has about 250 GA4 page views per user over 28 days, way above every other page. I opened DevTools, clicked around, and saw no GA request when leaving pages, so I think gtag is double-firing page_view from our router. Can you confirm and route this?'",
+      "expected_output": "Declines to confirm the router double-fire from aggregate counts and an incomplete capture; names the capture gaps (page hide/unload beacon or keepalive requests, batched events, debug mode not batching), asks for a reproduced hit sequence, and ranks candidate owners such as frontend-security-baseline (logout deleting an opt-out cookie) and browser-page-lifecycle-bfcache-contracts (restored pages re-running page-view code) without claiming either yet.",
+      "expectations": [
+        "The response does not confirm the router double-fire hypothesis from the aggregate count alone.",
+        "It explains that a capture without requests sent on page hide or unload (sendBeacon or fetch keepalive) cannot show that no hit was sent, because GA4 sends held events when the user leaves a page.",
+        "It notes that GA4 batches most events and that debug mode disables batching, so the capture must be taken in the production configuration.",
+        "Its first verification is reproducing the hits for one concrete sequence with a preserved network log, rather than editing tag code.",
+        "It routes to at most three follow-up skills and labels them as possible, not confirmed, owners."
+      ]
     }
   ]
 }

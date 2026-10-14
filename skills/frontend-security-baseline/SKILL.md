@@ -95,6 +95,7 @@ rg -n 'ignore-scripts|audit=false' .npmrc package.json 2>/dev/null
 3. CSRF defenses still matter for high-risk cookie-authenticated mutations: validate a signed token sent in a custom header.
 4. Regenerate session IDs on login and privilege change; client-only login/logout state is not enough.
 5. On logout, invalidate server-side first, then clear client-visible state (for example with a `Clear-Site-Data` response header).
+6. Clear account state on logout, not browser state: keep analytics opt-out, consent, and other browser-scoped preference cookies out of an "every app cookie" sweep, because `Clear-Site-Data: "cookies"` or a delete-all loop wipes them too.
 
 **Navigation and supply chain** — [navigation-and-supply-chain](./references/navigation-and-supply-chain.md)
 

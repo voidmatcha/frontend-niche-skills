@@ -44,6 +44,15 @@ Report: "Checkout embeds a Stripe iframe but also loads analytics and chat widge
 - Evidence: runtime script inventory, PAN/CVV field ownership, CSP/SRI/header state.
 - First verification: inspect runtime DOM/network while entering test card data; do not infer PCI scope from source files alone.
 
+### Analytics count anomaly
+
+Report: "GA4 shows one page with far more views per user than any other page; the network tab shows no `collect` request when we navigate away, so the tag must be firing somewhere else."
+
+- Likely classes: no single owner until the hits are reproduced. `frontend-security-baseline` possible if logout deletes an analytics opt-out or consent cookie (pre-login pages then count again); `browser-page-lifecycle-bfcache-contracts` possible if Back/Forward restores re-run page-view code.
+- Evidence: a network capture with "Preserve log" on that spans page hide and unload, including `sendBeacon` and `fetch(..., { keepalive: true })` requests, plus the cookies present before and after each step.
+- Trap: GA4 groups most events into batches of up to 20, sends held events when the user leaves the page, and does not batch in debug mode. A capture that stops at navigation, or one taken with debug mode on, does not show what production sends.
+- First verification: reproduce the hits for one real sequence (cold load, log in, log out, leave) before attributing the count to a mechanism inferred from aggregate reports.
+
 ## Why this skill exists
 
 41 focused skills can feel like too much when a raw user report mentions several domains at once:
@@ -68,3 +77,8 @@ Without a triage layer, agents may choose the first keyword they see or load too
 ## Evidence status
 
 This document contains synthetic routing examples, not external OSS defect evidence. Use it to pick follow-up skills and evidence gaps. Use [`skill-evidence-coverage.md`](../../../docs/skill-evidence-coverage.md) to see each skill's evidence status. Use [`oss-validation-cases.md`](../../../docs/oss-validation-cases.md) and per-skill references when you need source-backed examples.
+
+## Sources
+
+- Google Analytics Help, [GA4] About events, "Understand event grouping": most events are "grouped together (or batched), where each batch has up to 20 events"; "Containers loaded in debug mode never batch events"; "Events that are held by your device are sent when a user leaves a page" (checked 2026-10-14): <https://support.google.com/analytics/answer/9322688>
+- MDN, `Navigator.sendBeacon()`: intended for sending analytics data, and "the most reliable way" to send end-of-session data is on `visibilitychange` to `hidden`: <https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon>

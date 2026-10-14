@@ -50,6 +50,19 @@
         "The `NEXT_PUBLIC_` analytics key is not filed as a leaked secret without evidence of privilege or quota impact, since documented public identifiers are not secrets even though everything in the bundle is public.",
         "Each retained finding is stated with a verification probe that would catch reintroduction, not just a patch."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Users report that every time they log out, our cookie-consent banner appears again and asks for choices they already made, and the analytics opt-out they set on the privacy page is gone. Logout calls `clearAllCookies()` on the client and the server answers with `Clear-Site-Data: \"cache\", \"cookies\", \"storage\"`. Our synthetic monitor, excluded from analytics only by a user-ID filter applied after login, also still shows up on the login page. Is logout the problem, and what should change without weakening logout security?",
+      "expected_output": "Identifies logout's clear-everything behavior as deleting browser-scoped consent and opt-out markers along with the session; explains that a post-login user-ID filter cannot cover pages viewed before login; and narrows logout to account-scoped state while keeping server-side session invalidation, with a regression test that consent and opt-out survive logout.",
+      "expectations": [
+        "The response explains that both the client delete-all and `Clear-Site-Data: \"cookies\"` remove the consent and opt-out cookies, since that directive clears all cookies for the origin (and the registered domain's subdomains).",
+        "It treats consent and analytics opt-out as browser-scoped preferences rather than account state, so deleting them on logout is the defect behind the reappearing banner.",
+        "It states that a user-ID filter applied after login cannot exclude a page viewed before login, so the monitor's login-page views are not covered by it.",
+        "The fix separates account-scoped cookies and storage keys (expired on logout) from browser-scoped consent and opt-out markers (kept), and drops or narrows the `\"cookies\"` and `\"storage\"` directives accordingly.",
+        "It keeps server-side session invalidation as the mandatory logout step rather than weakening logout to preserve preferences.",
+        "It proposes a regression test: set the consent and opt-out cookies, log in, log out, and assert they remain while the session cookie is gone."
+      ]
     }
   ]
 }

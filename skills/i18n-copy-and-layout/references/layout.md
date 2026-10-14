@@ -3,6 +3,7 @@
 ## Contents
 
 - [Text expands](#text-expands)
+- [Weight change on hover or active](#weight-change-on-hover-or-active)
 - [RTL & language markup](#rtl--language-markup)
 - [RTL retrofit in a codebase that already ships an RTL locale](#rtl-retrofit-in-a-codebase-that-already-ships-an-rtl-locale)
 - [Sources](#sources)
@@ -29,6 +30,15 @@ Translated text is usually **longer** than English, and the shorter the source s
 - **Height, not just width** — many scripts (Thai, Arabic, Devanagari, CJK) need taller glyphs and more line spacing than Latin; fixed-height rows clip them even when the character count is equal or smaller. (This is *why* the Japanese-text-overflow class of bug appears in real apps.)
 - **Test with real translated copy**, not Lorem Ipsum or English. Pseudo-localization (padding + accents) is a cheap stand-in to catch clipping before translations land.
 
+## Weight change on hover or active
+
+Navigation items and tabs that switch to bold on hover or for the active item change their own width, and in a row laid out by content width every neighbor moves. The size of the jump depends on the label text, the script, and the font, so a row that looks steady in English can visibly shift in another locale.
+
+- **The common fix reserves the bold width.** Render the label text again in a hidden pseudo-element: `content: attr(data-text)` (the `data-text` attribute carries the same string as the label), `font-weight: bold`, and `display: block; height: 0; visibility: hidden; overflow: hidden`. `attr()` used in `content` returns the originating element's attribute value, and `visibility: hidden` keeps a box that is not drawn but still takes part in layout, so the item's width is never narrower than its bold label.
+- **Trap: bold is not wider in every script or font.** In one production web app, Hangul labels in the tested font measured slightly *narrower* in bold than in regular, so the box reserved only the bold width and shrank on hover; neighbors moved by 0.4 px. Reserve both: `::before` with the regular weight and `::after` with the bold weight, so the box takes the larger of the two in any locale.
+- **Measured in the same app:** Spanish labels shifted neighbors by up to 11 px without the fix and 0 px with both widths reserved. The hovered label itself still widened symmetrically by up to about 5.5 px, because bold glyphs are wider and the text recenters inside the reserved box. That residual movement remains as long as a real bold face is used. A `text-shadow` faux bold keeps the glyphs in place, but it no longer matches the active item's real weight, so hover and active look different.
+- These are measurements from one font stack, not a rule about any script. Measure the regular and bold widths of the real translated labels in the shipped fonts (for example `getBoundingClientRect().width` with each weight applied) for every locale, and assert that neighbor positions do not change on hover.
+
 ## RTL & language markup
 
 - **Set `lang` and `dir` on `<html>` — they're separate mechanisms.** `lang` drives language-aware rendering, screen-reader pronunciation, indexing, and font selection; `dir` gives the Unicode bidirectional algorithm its base direction. Conflating them is a documented mistake.
@@ -54,6 +64,7 @@ The regression that catches this class is rendering in the RTL locale itself. A 
 - W3C i18n — [Text size in translation](https://www.w3.org/International/articles/article-text-size.en.html) (IBM expansion table, compound nouns, character/line height); [Authoring HTML: text expansion](https://www.w3.org/International/techniques/authoring-html#textexpansion)
 - W3C i18n — [Handling RTL scripts](https://www.w3.org/International/geo/html-tech/tech-bidi.html); [Declaring language in HTML](https://www.w3.org/International/questions/qa-html-language-declarations) (`lang` ≠ `dir`; direction not derivable from language; `dir` as markup; font selection)
 - MDN — [`overflow-wrap`](https://developer.mozilla.org/en-US/docs/Web/CSS/overflow-wrap) (breaks only when an entire word cannot be placed on its own line without overflowing); [`word-break`](https://developer.mozilla.org/en-US/docs/Web/CSS/word-break) (`break-all` inserts breaks between any two characters, excluding Chinese/Japanese/Korean text)
+- MDN — [`attr()`](https://developer.mozilla.org/en-US/docs/Web/CSS/attr) ("used with pseudo-elements, in which case the attribute's value on the pseudo-element's originating element is returned"; use outside `content` is experimental); [`visibility`](https://developer.mozilla.org/en-US/docs/Web/CSS/visibility) (`hidden`: "The element box is invisible (not drawn), but still affects layout as normal")
 - MDN — [CSS logical properties for margins, borders, padding](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)
 - W3C i18n — [Structural markup and right-to-left text in HTML](https://www.w3.org/International/questions/qa-html-dir) (where `dir` belongs, and why inline markup is not enough)
 - MDN — [`dir` global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir); [CSS `direction`](https://developer.mozilla.org/en-US/docs/Web/CSS/direction) (direction is normally defined in the document rather than via the property; `dir` inherits from table columns into cells while `direction` does not)
