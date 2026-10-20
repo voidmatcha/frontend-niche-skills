@@ -46,6 +46,18 @@
         "Seeding the cache from server-rendered data (dehydrate/hydrate or initialData) and its first-render divergence is routed to ssr-hydration-mismatch.",
         "The verification is a network trace or test showing the previously serialized requests now overlap on the path the user waits for."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Our feed uses `useInfiniteQuery` with a sentinel `<div>` at the bottom watched by an `IntersectionObserver` (`rootMargin: '100px'`); the callback calls `fetchNextPage()`. On tall screens the first page only fills half the viewport and the next page never loads until the user scrolls up and back down. Separately, our fetch wrapper catches network errors and returns `{ items: [], nextCursor: null }`, and after a flaky request some users report the feed just ends.",
+      "expected_output": "Explains that the observer fires only on threshold crossings, so a sentinel that stays in range after a page lands never fires again; keeps in-view as state and re-runs the fetch when loading finishes, guarded by progress so a failing request cannot loop. Separates request failure from end of list (the wrapper turns an error into the final page), and sizes the trigger distance as a share of the viewport.",
+      "expectations": [
+        "The response states that `IntersectionObserver` calls back when the sentinel crosses a threshold, not while it stays inside the root margin, so a sentinel still in range after the first page lands never triggers another load.",
+        "The fix keeps the in-view value as state and re-runs `fetchNextPage()` when loading finishes, gated on `inView && hasNextPage && !isFetchingNextPage` or an equivalent.",
+        "It guards the re-run with progress (the item count grew) so a request that keeps failing does not loop.",
+        "It identifies the wrapper mapping errors to `{ items: [], nextCursor: null }` as ending the feed for the session and requires failure to stay distinct from end-of-list (surface the error and allow retry).",
+        "It recommends expressing the trigger distance as a share of the viewport rather than a small fixed pixel offset."
+      ]
     }
   ]
 }

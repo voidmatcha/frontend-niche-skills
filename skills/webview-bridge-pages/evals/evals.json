@@ -98,6 +98,18 @@
         "It asks for a direct-navigation test that opens the full URL cold in a fresh context with no in-app navigation, since in-app navigation tests do not catch this.",
         "It does not require app-WebView evidence (device WebView capture, host inset params, or bridge logs) for this bug."
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Our offer bridge page reads `?type=` from the app (`day0`, `day1`, `day3`) and falls back to the `day0` layout for anything else, which shows a \"Welcome! First-week offer\" badge. The app team wants to start sending `trial_ended` and `subscription_ended` next week and asks whether the web needs to do anything, since unknown values already fall back safely. They also plan to reopen the same offer after the user's first session by requesting a fresh offer from the server, so the countdown starts again from the full hour.",
+      "expected_output": "Says the default fallback is not safe for a screen-identity param (churned users would see the new-member badge), so the page must handle the new values (or fall back to a neutral variant) and ship before the app sends them, testing the deployed page with the new values first. Says the reopened offer must reuse the original deadline or the server's remaining time instead of re-activating, because a restarting timer on the same offer is a deceptive countdown.",
+      "expectations": [
+        "The response distinguishes a presentation fallback from a screen-identity fallback and states that falling back to the `day0` layout would show new-member copy to trial-ended or churned users.",
+        "It requires the page that understands the new `type` values (or a neutral fallback) to be deployed before the app starts sending them, and asks for a test of the deployed page with the new values before the app release.",
+        "It rejects re-activating the offer on reopen and asks the app to pass the original deadline or the server's remaining time for the existing offer, so the countdown continues rather than restarting.",
+        "It explains why a restarting timer for the same offer is a problem (it misrepresents the deadline, the pattern classified as a deceptive countdown timer), and that an already-passed deadline renders the expired state instead of being extended.",
+        "It keeps the countdown computed from an absolute deadline, not a decremented counter."
+      ]
     }
   ]
 }

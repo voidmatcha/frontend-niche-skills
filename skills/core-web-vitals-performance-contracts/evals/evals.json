@@ -35,6 +35,18 @@
         "The mismatch itself is routed to ssr-hydration-mismatch as the owner of the blocking condition.",
         "It states that the aspect-ratio and width/height work is still correct but unverifiable until hydration is deterministic, and that CLS should be re-measured after the mismatch is fixed."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our web-vitals reporter skips sessions where `navigator.webdriver` is true. To smoke-test the reporting path, a CI job runs Playwright against production every 10 minutes with an init script that sets `navigator.webdriver` to `false`, and asserts that the beacon request was intercepted. Since it started, p75 LCP on the dashboard improved noticeably without any performance work.",
+      "expected_output": "Attributes the improvement to synthetic samples: overriding `navigator.webdriver` defeats the automation guard, so uniform fast-device runs enter real-user percentiles. Removes the override for production runs and tests reporting in a non-production environment; if production must send, marks the beacon so the collector drops it, and verifies at the collector rather than trusting client-side interception of page-hide beacons.",
+      "expectations": [
+        "The response attributes the LCP improvement to synthetic CI visits being counted as field data, not to a real performance gain.",
+        "It explains that overriding `navigator.webdriver` to false defeats the reporter's automation guard, which is exactly what the flag exists to signal.",
+        "It requires the guard to stay intact for runs against production and moves reporting checks to a non-production environment.",
+        "If a production check must send, it marks the beacon so the collector can drop it, and confirms at the collector what arrived instead of relying on client-side request interception for page-hide beacons.",
+        "It does not propose an exception in the reporter for the CI job (an allow-list or a disabled guard) as the fix, since that still mixes synthetic visits into field percentiles."
+      ]
     }
   ]
 }

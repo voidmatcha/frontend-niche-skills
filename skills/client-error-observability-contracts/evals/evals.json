@@ -53,6 +53,18 @@
         "It makes no statement about PCI scope, SAQ eligibility, or compliance status.",
         "The verification confirms both outcomes: the fragmented issues collapse to one, and a captured event payload contains no card or email values."
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "After each deploy our error tracker shows a spike of `ChunkLoadError: Loading chunk 412 failed` followed by blank screens. A teammate proposes catching it in the server route handler and re-reading the chunk file before responding, and another proposes `window.location.reload()` in a global error handler whenever any error contains the word \"chunk\".",
+      "expected_output": "Rejects the server-side retry (it repeats a read of a chunk the deploy may have removed and never touches the failed client request) and the unbounded reload (reload loops, swallows unrelated errors). Retries the dynamic import once client-side only for `error.name === 'ChunkLoadError'`, since webpack resets a failed chunk so the next import requests it again; on final failure reports it and reloads at most once per session behind a sessionStorage flag cleared on success.",
+      "expectations": [
+        "The response rejects the server-side re-read because the failure is a client-side chunk request and the deploy may have removed the old chunk, so retrying on the server only repeats the failure.",
+        "It retries the `import()` once on the client, and only when `error.name === 'ChunkLoadError'`, not for any message containing \"chunk\".",
+        "It explains that webpack resets the failed chunk's entry so a later `import()` starts a fresh request, which is why a client retry can succeed.",
+        "On final failure it reports the error and reloads at most once per session behind a `sessionStorage` (or equivalent) flag that is cleared on success, so the page cannot reload in a loop.",
+        "It keeps the failure visible in error reporting rather than silently swallowing it."
+      ]
     }
   ]
 }

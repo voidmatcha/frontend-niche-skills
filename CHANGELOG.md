@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. This project follows the general shape of [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `webview-bridge-pages` legacy JavaScript note that a framework major upgrade can raise the default transpile target when the project has no `browserslist` (Next.js 16 documents Chrome 111+, Edge 111+, Firefox 111+, Safari 16.4+): pin the previous target before upgrading and compare `?.`/`??` chunk counts between the old and new production builds.
+- `frontend-data-fetching-cache-contracts` infinite-scroll trigger item: re-check after a page lands because `IntersectionObserver` only calls back on threshold crossings, guard the re-run with progress, keep a failed request distinct from the end of the list, and size the trigger distance as a share of the viewport, plus a quick probe and an eval case.
+- `client-error-observability-contracts` defect pattern for code-split chunk failures: retry once client-side only for `ChunkLoadError` (webpack resets the failed chunk), then report and reload at most once per session, plus an eval case.
+- `core-web-vitals-performance-contracts` item to keep synthetic visits out of field metrics: do not override `navigator.webdriver` against production, mark any production beacon, and confirm at the collector, plus an eval case.
+- `webview-bridge-pages` query-param rules for enum evolution: a param that selects which screen this is falls back to a neutral variant, not another value's copy, and a new value ships page-first (test the deployed page with it before the host release), with a shared eval case.
+- `webview-bridge-pages` countdown rules: choose `mm:ss` or `hh:mm:ss` once from the initial remaining time with `tabular-nums` digits, and reopen the same offer with its original deadline instead of re-activating it (a restarting timer on the same offer is a deceptive countdown), with a shared eval case.
+
 ## [0.1.2] - 2026-10-14
 
 ### Added

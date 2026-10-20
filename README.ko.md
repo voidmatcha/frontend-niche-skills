@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">블라인드 라우팅 실행, 138건 전체</a> ·
 <a href="./evals/behavioral/">자체 실행 행동 시험 세 건, 모두 동률</a> ·
 <a href="./docs/oss-validation-cases.md">커밋을 고정한 OSS 사례집</a> ·
-<a href="#개발-검사">eval 케이스 명세 184개</a> ·
+<a href="#개발-검사">eval 케이스 명세 188개</a> ·
 <a href="./.github/workflows/link-check.yml">CI가 검사하는 인용</a>
 </p>
 
@@ -342,7 +342,7 @@ Local markdown refs checked: 356
 Sources sections checked: 54
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 184
+Eval cases checked: 188
 Reference files checked: 37
 README skill orders checked: 4
 README symptom maps checked: 4

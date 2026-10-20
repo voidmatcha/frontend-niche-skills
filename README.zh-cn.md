@@ -22,7 +22,7 @@
 <a href="./evals/routing/results/2026-09-25-full-catalog-boundary-edit/">盲测路由运行，全部 138 例</a> ·
 <a href="./evals/behavioral/">三次自测行为实验，均为平局</a> ·
 <a href="./docs/oss-validation-cases.md">锚定 commit 的开源案例集</a> ·
-<a href="#development-checks">184 条评估用例规格</a> ·
+<a href="#development-checks">188 条评估用例规格</a> ·
 <a href="./.github/workflows/link-check.yml">CI 校验的引用</a>
 </p>
 
@@ -346,7 +346,7 @@ Local markdown refs checked: 356
 Sources sections checked: 54
 Skill contracts checked: 40
 Eval files checked: 41
-Eval cases checked: 184
+Eval cases checked: 188
 Reference files checked: 37
 README skill orders checked: 4
 README symptom maps checked: 4
