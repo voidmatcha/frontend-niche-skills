@@ -32,6 +32,8 @@
 
 These skills are not replacements for project conventions, security review, QSA/legal decisions, or real browser/device testing. They help agents ask for the right evidence before applying plausible but generic fixes.
 
+For a disposable local page, the optional runner in `tools/ui-audit/README.md` collects browser evidence and suggests relevant skills. The skill pack works without it.
+
 ## Contents
 
 [Why routing first](#why-routing-first) · [Quick example](#quick-example) · [Try one skill without installing](#try-one-skill-without-installing) · [Quick fit](#quick-fit) · [Symptom map](#symptom-map) · [Skills](#skills) · [Install](#install) · [Workflow](#workflow) · [Evidence](#evidence) · [Development checks](#development-checks) · [Contributing](#contributing) · [FAQ](#faq) · [License](#license)

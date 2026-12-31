@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. This project follows the general shape of [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-31
+
+### Added
+
+- Optional local UI audit runner with browser-specific reports, lab CLS and LCP measurements, and evidence-based specialist routing.
+- Controlled recovery, input, navigation, theme, grid and media probes with paired regressions and reduced open-source examples. See `tools/ui-audit/README.md` and `evals/ui-audit/README.md`.
+
+### Fixed
+
+- Bound the microphone fixture wait and explicitly select the test device.
+- Replace the moved source-map citation with a reviewed revision and narrow the claim to what the source supports.
+
 ## [0.1.3] - 2026-10-21
 
 ### Added
