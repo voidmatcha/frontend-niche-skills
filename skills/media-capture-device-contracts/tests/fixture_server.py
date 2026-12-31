@@ -91,11 +91,28 @@ FIXTURE_HTML = r"""<!doctype html>
       };
     };
 
-    const nativeStreamFactory = (constraints) => {
+    const makeNativeStreamFactory = async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('native getUserMedia primitive unavailable');
       }
-      return navigator.mediaDevices.getUserMedia(constraints);
+      // Avoid the default audio route, which stalled on macOS in this casebook.
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const mic = devices.find(({ kind, deviceId, label }) =>
+        kind === 'audioinput' && deviceId && deviceId !== 'default'
+        && label.startsWith('Fake Audio Input '));
+      if (!mic) throw new Error('No non-default Chromium fake microphone available');
+
+      return async (constraints) => {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          ...constraints,
+          audio: { deviceId: { exact: mic.deviceId } },
+        });
+        if (stream.getAudioTracks()[0]?.getSettings().deviceId !== mic.deviceId) {
+          stopStream(stream);
+          throw new Error('Capture did not use the selected fake microphone');
+        }
+        return stream;
+      };
     };
 
     const syntheticResources = [];
@@ -169,7 +186,7 @@ FIXTURE_HTML = r"""<!doctype html>
     window.runMediaCaptureCasebook = async (mode, browserName) => {
       const createStream = mode === 'synthetic-app-lifecycle'
         ? syntheticStreamFactory
-        : nativeStreamFactory;
+        : await makeNativeStreamFactory();
 
       const initial = new CaptureSession(preview, createStream);
       const initialResult = await initial.acquire({ audio: true, video: true });
@@ -189,7 +206,7 @@ FIXTURE_HTML = r"""<!doctype html>
         { audio: true, video: true },
         supersededGate.deliver,
       );
-      await supersededGate.acquired;
+      await Promise.race([supersededGate.acquired, supersededPromise]);
       const replacementResult = await replacement.acquire({ audio: true, video: true });
       const replacementTracksLive = allTracksAre(replacementResult.stream, 'live');
       supersededGate.release();
@@ -212,7 +229,7 @@ FIXTURE_HTML = r"""<!doctype html>
         { audio: true, video: true },
         disposedGate.deliver,
       );
-      await disposedGate.acquired;
+      await Promise.race([disposedGate.acquired, disposedPromise]);
       disposed.dispose();
       disposedGate.release();
       const disposedResult = await disposedPromise;
