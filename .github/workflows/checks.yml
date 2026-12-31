@@ -49,4 +49,7 @@ jobs:
         working-directory: tools/ui-audit
         run: |
           npm ci --ignore-scripts
+          # Use the system Chrome sandbox for Lighthouse on Ubuntu.
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
           npm test
