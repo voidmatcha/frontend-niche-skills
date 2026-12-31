@@ -1,0 +1,13 @@
+{
+  "name": "frontend-niche-ui-audit",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 *.test.mjs && node audit.mjs --self-test",
+    "audit": "node audit.mjs"
+  },
+  "dependencies": {
+    "@lhci/cli": "0.18.0",
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  }
+}

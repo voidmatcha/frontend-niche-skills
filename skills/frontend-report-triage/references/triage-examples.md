@@ -82,3 +82,19 @@ This document contains synthetic routing examples, not external OSS defect evide
 
 - Google Analytics Help, [GA4] About events, "Understand event grouping": most events are "grouped together (or batched), where each batch has up to 20 events"; "Containers loaded in debug mode never batch events"; "Events that are held by your device are sent when a user leaves a page" (checked 2026-10-14): <https://support.google.com/analytics/answer/9322688>
 - MDN, `Navigator.sendBeacon()`: intended for sending analytics data, and "the most reliable way" to send end-of-session data is on `visibilitychange` to `hidden`: <https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon>
+
+### Automated UI reports
+
+Report: "The list loaded. At two widths the sort control fails button-name, and a region warning repeats for every row. Layout shift passed."
+
+- Start with `a11y-contract-testing`. Check the rendered role, accessible name and keyboard path on the sort control after data arrives.
+- Use `semantic-markup-contracts` for the shared page structure. Inspect landmark boundaries before treating individual rows as independent defects.
+- Compare the same sort and results after correction. A passing shift measurement gives no reason to start a performance investigation.
+
+Report: "A narrow screen overflows, the filter resets on reload, and the load exceeded the layout shift budget."
+
+- Use `core-web-vitals-performance-contracts` for the shift. Locate the moving element and timing.
+- Keep overflow unresolved until a normal and a long label, or the table and page scroll containers, isolate the trigger. Use `i18n-copy-and-layout` for a translation-specific break or `large-list-data-grid-contracts` for grid-specific sizing.
+- For the filter, establish the intended persistence rule. Compare the displayed selection, URL and restored data before choosing a storage or cache investigation. If the filter lives inside a dialog and only focus restoration fails, use `overlay-focus-scroll-contracts` instead.
+
+Control: "No violations, all budgets met, manual contrast check pending." Report the open check. Do not invent a defect or load a specialist solely to fill a slot.

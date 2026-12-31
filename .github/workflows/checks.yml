@@ -44,3 +44,9 @@ jobs:
           CHECK_DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           CHECK_DIFF_HEAD: ${{ github.sha }}
         run: ./scripts/pre-push-checks.sh
+
+      - name: Exercise controlled UI probes
+        working-directory: tools/ui-audit
+        run: |
+          npm ci --ignore-scripts
+          npm test
